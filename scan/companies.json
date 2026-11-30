@@ -1,0 +1,736 @@
+{
+ "_note": "Starter watchlist of company job boards. Your AI assistant edits this during setup to match your targets. ats = the board type (greenhouse, ashby, lever, workday, rmk, google, apple, meta, linkedin).",
+ "companies": [
+  {
+   "name": "Anthropic",
+   "ats": "greenhouse",
+   "token": "anthropic"
+  },
+  {
+   "name": "Scale AI",
+   "ats": "greenhouse",
+   "token": "scaleai"
+  },
+  {
+   "name": "Databricks",
+   "ats": "greenhouse",
+   "token": "databricks"
+  },
+  {
+   "name": "Samsara",
+   "ats": "greenhouse",
+   "token": "samsara",
+   "target": true
+  },
+  {
+   "name": "Anduril",
+   "ats": "greenhouse",
+   "token": "andurilindustries"
+  },
+  {
+   "name": "Glean",
+   "ats": "greenhouse",
+   "token": "gleanwork"
+  },
+  {
+   "name": "Figure AI",
+   "ats": "greenhouse",
+   "token": "figureai"
+  },
+  {
+   "name": "Datadog",
+   "ats": "greenhouse",
+   "token": "datadog"
+  },
+  {
+   "name": "Cloudflare",
+   "ats": "greenhouse",
+   "token": "cloudflare"
+  },
+  {
+   "name": "MongoDB",
+   "ats": "greenhouse",
+   "token": "mongodb"
+  },
+  {
+   "name": "Augury",
+   "ats": "greenhouse",
+   "token": "augury",
+   "target": true
+  },
+  {
+   "name": "C3 AI",
+   "ats": "greenhouse",
+   "token": "c3iot"
+  },
+  {
+   "name": "Vanta",
+   "ats": "ashby",
+   "token": "vanta"
+  },
+  {
+   "name": "Decagon",
+   "ats": "ashby",
+   "token": "decagon"
+  },
+  {
+   "name": "Sierra",
+   "ats": "ashby",
+   "token": "sierra"
+  },
+  {
+   "name": "Harvey",
+   "ats": "ashby",
+   "token": "harvey"
+  },
+  {
+   "name": "OpenAI",
+   "ats": "ashby",
+   "token": "openai"
+  },
+  {
+   "name": "Cohere",
+   "ats": "ashby",
+   "token": "cohere"
+  },
+  {
+   "name": "Perplexity",
+   "ats": "ashby",
+   "token": "perplexity"
+  },
+  {
+   "name": "Writer",
+   "ats": "ashby",
+   "token": "writer"
+  },
+  {
+   "name": "Distyl AI",
+   "ats": "ashby",
+   "token": "distyl"
+  },
+  {
+   "name": "LangChain",
+   "ats": "ashby",
+   "token": "langchain"
+  },
+  {
+   "name": "ElevenLabs",
+   "ats": "ashby",
+   "token": "elevenlabs"
+  },
+  {
+   "name": "Palantir",
+   "ats": "lever",
+   "token": "palantir"
+  },
+  {
+   "name": "Shield AI",
+   "ats": "lever",
+   "token": "shieldai"
+  },
+  {
+   "name": "Mistral AI",
+   "ats": "lever",
+   "token": "mistral"
+  },
+  {
+   "name": "NVIDIA",
+   "ats": "workday",
+   "host": "nvidia.wd5.myworkdayjobs.com",
+   "tenant": "nvidia",
+   "site": "NVIDIAExternalCareerSite"
+  },
+  {
+   "name": "Salesforce",
+   "ats": "workday",
+   "host": "salesforce.wd12.myworkdayjobs.com",
+   "tenant": "salesforce",
+   "site": "External_Career_Site"
+  },
+  {
+   "name": "Baker Hughes",
+   "ats": "workday",
+   "host": "bakerhughes.wd5.myworkdayjobs.com",
+   "tenant": "bakerhughes",
+   "site": "BakerHughes",
+   "sector": "ogai",
+   "target": true
+  },
+  {
+   "name": "Chevron",
+   "ats": "workday",
+   "host": "chevron.wd5.myworkdayjobs.com",
+   "tenant": "chevron",
+   "site": "jobs",
+   "sector": "ogai",
+   "queries": [
+    "remote operations",
+    "operations center",
+    "real time",
+    "decision support",
+    "drilling",
+    "wells",
+    "AI",
+    "artificial intelligence",
+    "digital",
+    "automation",
+    "OT",
+    "data",
+    "technology"
+   ],
+   "priority": true,
+   "target": true
+  },
+  {
+   "name": "Fervo Energy",
+   "ats": "greenhouse",
+   "token": "fervoenergy",
+   "sector": "ogai",
+   "target": true
+  },
+  {
+   "name": "Tulip Interfaces",
+   "ats": "greenhouse",
+   "token": "tulip",
+   "target": true
+  },
+  {
+   "name": "Skydio",
+   "ats": "ashby",
+   "token": "skydio"
+  },
+  {
+   "name": "Path Robotics",
+   "ats": "greenhouse",
+   "token": "pathrobotics"
+  },
+  {
+   "name": "Arize AI",
+   "ats": "greenhouse",
+   "token": "arizeai"
+  },
+  {
+   "name": "HiddenLayer",
+   "ats": "greenhouse",
+   "token": "hiddenlayer"
+  },
+  {
+   "name": "Saronic",
+   "ats": "ashby",
+   "token": "saronic"
+  },
+  {
+   "name": "Baseten",
+   "ats": "ashby",
+   "token": "baseten"
+  },
+  {
+   "name": "Rogo",
+   "ats": "ashby",
+   "token": "rogo"
+  },
+  {
+   "name": "Abridge",
+   "ats": "ashby",
+   "token": "abridge"
+  },
+  {
+   "name": "Bedrock Robotics",
+   "ats": "ashby",
+   "token": "bedrock-robotics",
+   "target": true
+  },
+  {
+   "name": "ANYbotics",
+   "ats": "lever",
+   "token": "anybotics",
+   "target": true
+  },
+  {
+   "name": "Shell",
+   "ats": "workday",
+   "host": "shell.wd3.myworkdayjobs.com",
+   "tenant": "shell",
+   "site": "ShellCareers",
+   "sector": "ogai",
+   "queries": [
+    "remote operations",
+    "operations center",
+    "real time",
+    "decision support",
+    "drilling",
+    "wells",
+    "AI",
+    "artificial intelligence",
+    "digital",
+    "automation",
+    "OT",
+    "data",
+    "technology"
+   ],
+   "priority": true,
+   "target": true
+  },
+  {
+   "name": "ExxonMobil",
+   "ats": "rmk",
+   "host": "jobs.exxonmobil.com",
+   "sector": "ogai",
+   "queries": [
+    "remote operations",
+    "operations center",
+    "real time",
+    "decision support",
+    "drilling",
+    "wells",
+    "AI",
+    "artificial intelligence",
+    "digital",
+    "automation",
+    "OT",
+    "data",
+    "technology"
+   ],
+   "priority": true,
+   "target": true
+  },
+  {
+   "name": "Google",
+   "ats": "google",
+   "max_pages": 8
+  },
+  {
+   "name": "Crusoe",
+   "ats": "ashby",
+   "token": "crusoe"
+  },
+  {
+   "name": "CoreWeave",
+   "ats": "greenhouse",
+   "token": "coreweave"
+  },
+  {
+   "name": "Nox Group (Corbins)",
+   "ats": "greenhouse",
+   "token": "corbins"
+  },
+  {
+   "name": "Fluidstack",
+   "ats": "ashby",
+   "token": "fluidstack"
+  },
+  {
+   "name": "Hut 8",
+   "ats": "greenhouse",
+   "token": "hut8"
+  },
+  {
+   "name": "Galaxy Digital",
+   "ats": "greenhouse",
+   "token": "galaxydigitalservices"
+  },
+  {
+   "name": "Together AI",
+   "ats": "greenhouse",
+   "token": "togetherai"
+  },
+  {
+   "name": "Core Scientific",
+   "ats": "greenhouse",
+   "token": "corescientific"
+  },
+  {
+   "name": "xAI",
+   "ats": "greenhouse",
+   "token": "xai"
+  },
+  {
+   "name": "LinkedIn",
+   "ats": "linkedin",
+   "hours": 3,
+   "location": "United States"
+  },
+  {
+   "name": "Waabi",
+   "ats": "lever",
+   "token": "waabi"
+  },
+  {
+   "name": "Applied Intuition",
+   "ats": "ashby",
+   "token": "applied"
+  },
+  {
+   "name": "Pronto",
+   "ats": "greenhouse",
+   "token": "pronto"
+  },
+  {
+   "name": "Waymo",
+   "ats": "greenhouse",
+   "token": "waymo"
+  },
+  {
+   "name": "Gatik",
+   "ats": "greenhouse",
+   "token": "gatikaiinc"
+  },
+  {
+   "name": "Kodiak",
+   "ats": "greenhouse",
+   "token": "kodiak"
+  },
+  {
+   "name": "Wayve",
+   "ats": "ashby",
+   "token": "wayve"
+  },
+  {
+   "name": "Caterpillar",
+   "ats": "workday",
+   "host": "cat.wd5.myworkdayjobs.com",
+   "tenant": "cat",
+   "site": "CaterpillarCareers",
+   "queries": [
+    "autonomy",
+    "AI",
+    "digital",
+    "program manager",
+    "remote operations",
+    "product manager"
+   ],
+   "target": true
+  },
+  {
+   "name": "GM",
+   "ats": "workday",
+   "host": "generalmotors.wd5.myworkdayjobs.com",
+   "tenant": "generalmotors",
+   "site": "Careers_GM",
+   "queries": [
+    "AI",
+    "program manager",
+    "autonomy",
+    "digital",
+    "technical program manager"
+   ]
+  },
+  {
+   "name": "Boston Dynamics",
+   "ats": "workday",
+   "host": "bostondynamics.wd1.myworkdayjobs.com",
+   "tenant": "bostondynamics",
+   "site": "Boston_Dynamics"
+  },
+  {
+   "name": "Woven by Toyota",
+   "ats": "lever",
+   "token": "woven-by-toyota"
+  },
+  {
+   "name": "Motional",
+   "ats": "greenhouse",
+   "token": "motional"
+  },
+  {
+   "name": "Scout Motors",
+   "ats": "greenhouse",
+   "token": "scoutmotors"
+  },
+  {
+   "name": "Lambda",
+   "ats": "ashby",
+   "token": "lambda"
+  },
+  {
+   "name": "Fireworks AI",
+   "ats": "ashby",
+   "token": "fireworks"
+  },
+  {
+   "name": "Runpod",
+   "ats": "ashby",
+   "token": "runpod"
+  },
+  {
+   "name": "Vultr",
+   "ats": "ashby",
+   "token": "vultr"
+  },
+  {
+   "name": "Lightning AI",
+   "ats": "greenhouse",
+   "token": "lightningai"
+  },
+  {
+   "name": "TensorWave",
+   "ats": "ashby",
+   "token": "tensorwave"
+  },
+  {
+   "name": "Hyperbolic",
+   "ats": "ashby",
+   "token": "hyperbolic"
+  },
+  {
+   "name": "Cerebras",
+   "ats": "ashby",
+   "token": "cerebras"
+  },
+  {
+   "name": "SambaNova",
+   "ats": "greenhouse",
+   "token": "sambanovasystems"
+  },
+  {
+   "name": "WEKA",
+   "ats": "greenhouse",
+   "token": "wekatest"
+  },
+  {
+   "name": "Everpure (Pure Storage)",
+   "ats": "greenhouse",
+   "token": "purestorage"
+  },
+  {
+   "name": "Backblaze",
+   "ats": "greenhouse",
+   "token": "backblaze"
+  },
+  {
+   "name": "Vantage Data Centers",
+   "ats": "workday",
+   "host": "vantagedc.wd1.myworkdayjobs.com",
+   "tenant": "vantagedc",
+   "site": "Vantage",
+   "queries": [
+    "program manager",
+    "enablement",
+    "operations",
+    "customer",
+    "AI",
+    "deployment"
+   ]
+  },
+  {
+   "name": "Cognition",
+   "ats": "ashby",
+   "token": "cognition",
+   "tier": "high_comp_fde"
+  },
+  {
+   "name": "Hippocratic AI",
+   "ats": "ashby",
+   "token": "hippocraticai",
+   "tier": "high_comp_fde"
+  },
+  {
+   "name": "Sift",
+   "ats": "ashby",
+   "token": "siftstack",
+   "tier": "high_comp_fde"
+  },
+  {
+   "name": "Physical Intelligence",
+   "ats": "ashby",
+   "token": "physicalintelligence",
+   "tier": "high_comp_fde"
+  },
+  {
+   "name": "Skild AI",
+   "ats": "ashby",
+   "token": "skildai",
+   "tier": "high_comp_fde"
+  },
+  {
+   "name": "Rune Technologies",
+   "ats": "ashby",
+   "token": "rune-technologies",
+   "tier": "high_comp_fde"
+  },
+  {
+   "name": "Zipline",
+   "ats": "greenhouse",
+   "token": "flyzipline",
+   "tier": "high_comp_fde"
+  },
+  {
+   "name": "Nuro",
+   "ats": "greenhouse",
+   "token": "nuro",
+   "tier": "high_comp_fde"
+  },
+  {
+   "name": "Apptronik",
+   "ats": "greenhouse",
+   "token": "apptronik",
+   "tier": "high_comp_fde"
+  },
+  {
+   "name": "Agility Robotics",
+   "ats": "greenhouse",
+   "token": "agilityrobotics",
+   "tier": "high_comp_fde"
+  },
+  {
+   "name": "Dexterity",
+   "ats": "greenhouse",
+   "token": "dexterity",
+   "tier": "high_comp_fde"
+  },
+  {
+   "name": "Mainspring Energy",
+   "ats": "greenhouse",
+   "token": "mainspringenergy",
+   "tier": "high_comp_fde",
+   "target": true
+  },
+  {
+   "name": "Aurora Innovation",
+   "ats": "greenhouse",
+   "token": "aurorainnovation",
+   "tier": "high_comp_fde"
+  },
+  {
+   "name": "Defense Unicorns",
+   "ats": "greenhouse",
+   "token": "defenseunicorns",
+   "tier": "high_comp_fde"
+  },
+  {
+   "name": "Avathon",
+   "ats": "greenhouse",
+   "token": "avathon",
+   "tier": "high_comp_fde",
+   "target": true
+  },
+  {
+   "name": "Mach Industries",
+   "ats": "greenhouse",
+   "token": "machindustries",
+   "tier": "high_comp_fde"
+  },
+  {
+   "name": "Apple",
+   "ats": "apple",
+   "token": "apple",
+   "max_pages": 25
+  },
+  {
+   "name": "Meta",
+   "ats": "meta",
+   "max_details": 150
+  },
+  {
+   "name": "Mozilla",
+   "ats": "greenhouse",
+   "token": "mozilla"
+  },
+  {
+   "name": "Helmerich & Payne",
+   "ats": "workday",
+   "host": "hpinc.wd5.myworkdayjobs.com",
+   "tenant": "hpinc",
+   "site": "hpinc",
+   "sector": "ogai",
+   "target": true,
+   "priority": true,
+   "queries": [
+    "product manager",
+    "automation",
+    "digital",
+    "drilling",
+    "controls",
+    "AI",
+    "customer",
+    "deployment",
+    "program manager"
+   ]
+  },
+  {
+   "name": "Cognite",
+   "ats": "greenhouse",
+   "token": "cognite",
+   "target": true
+  },
+  {
+   "name": "Gecko Robotics",
+   "ats": "ashby",
+   "token": "gecko-robotics",
+   "target": true
+  },
+  {
+   "name": "KoBold Metals",
+   "ats": "greenhouse",
+   "token": "koboldmetals",
+   "target": true
+  },
+  {
+   "name": "Field AI",
+   "ats": "lever",
+   "token": "field-ai",
+   "target": true
+  },
+  {
+   "name": "Gridware",
+   "ats": "lever",
+   "token": "gridware",
+   "target": true
+  },
+  {
+   "name": "MaintainX",
+   "ats": "ashby",
+   "token": "maintainx",
+   "target": true
+  },
+  {
+   "name": "Base Power",
+   "ats": "ashby",
+   "token": "base-power",
+   "target": true
+  },
+  {
+   "name": "Span",
+   "ats": "ashby",
+   "token": "span",
+   "target": true
+  },
+  {
+   "name": "Quaise Energy",
+   "ats": "greenhouse",
+   "token": "quaise",
+   "target": true
+  },
+  {
+   "name": "Radiant",
+   "ats": "ashby",
+   "token": "radiant",
+   "target": true
+  },
+  {
+   "name": "LinkedIn Houston",
+   "ats": "linkedin",
+   "hours": 3,
+   "location": "Houston, Texas, United States",
+   "target": true,
+   "queries": [
+    "AI",
+    "automation",
+    "digital transformation",
+    "product manager",
+    "deployment",
+    "customer success",
+    "implementation manager",
+    "program manager",
+    "drilling",
+    "operations technology"
+   ]
+  },
+  {
+   "name": "ElectronX",
+   "ats": "ashby",
+   "token": "electronx",
+   "target": true
+  }
+ ]
+}

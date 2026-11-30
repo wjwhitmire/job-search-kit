@@ -1,0 +1,69 @@
+# Playbook
+
+How Claude runs this job search. START_HERE.md sets it up; this file runs it.
+
+## Daily loop
+1. "Any new jobs?" → check Gmail first (replies, invites, rejections), then `python3 scan/scan.py` and `queue/pending.json`. Skip anything in `data/applied.json`.
+2. Present ONE role at a time: verified link, location, pay, education line, coding bar, odds.
+3. On a yes, run OVERREACH below. Packets go in `packets/<date>/<company-role>/`.
+4. Apply together in Chrome: the person signs in; you upload and fill; stop before demographics, consent and Submit.
+5. On "done", add the role to `data/applied.json` and commit.
+
+## OVERREACH: the mandatory method for every role
+
+OVERREACH is the method for EVERY role. Nothing is handed to the person until every stage is done. Where an older rule below conflicts, OVERREACH wins.
+
+**Stage 1. Verify on the employer's own page (never LinkedIn or an aggregator).**
+- Open the employer's careers site or ATS posting. Confirm it is live. Record the exact URL.
+- Record from that page: required education (exact line), preferred education, location(s), work arrangement, pay range, date posted, business unit or area of work.
+- Check data/applied.json, data/skipped.json and data/rejected.json; never surface a role they already applied to.
+- If the employer site is down, use the LinkedIn copy for the description only and re-verify the structured fields before hand-over.
+
+**Stage 2. Coding bar and AI policy.**
+- Classify the role: NONE (program, partner, client, ops), MEDIUM (architecture, design rounds), HIGH ("expert" language, live coding, coding assessment).
+- Look up the employer's policy on AI tools in assessments and interviews. Ask the person once whether they hand-write code under test; flag HIGH roles before any packet work if they don't.
+
+**Stage 3. Map every posting requirement to ground truth.**
+- Read the full posting. For each responsibility and qualification, find the confirmed fact that answers it.
+- If a requirement looks like something the person has probably done but it is not confirmed (e.g. a tool or a type of work), ASK them in one line before writing it. Add confirmed answers to Ground truth below.
+- Never invent. Never present roadmap or planned work as done. Avoid labels that invite an interview trap: use the plain name for what they actually did.
+
+**Stage 4. Build from master/master.json with surgical tailoring.**
+- Banner opens with the posting title.
+- Summary leads with what this role needs, in the posting's own words (verbatim keywords where backed by facts). Background that does not serve this role goes last.
+- Key results, bullet order and skills lines reordered and reworded for the posting. Drop lines that are noise for this role.
+- Strengths only: no gaps, no "planned", "roadmap", "not yet", no self-diminishing words ("small", "side project").
+- Cover letter: 1 page, their voice, opens with the posting's own model of the job and why they fit it; one idea per paragraph, no repetition, no "excited to", no em dashes.
+
+**Stage 5. Full self-review.**
+- Read both documents top to bottom against the posting. Fix consistency (same wording for the same fact), repetition, run-on sentences, hyphen line breaks, anything that reads as AI-written.
+
+**Stage 6. Executive panel (three independent subagents plus a fact-checker, every role).**
+- Reviewers: (1) the hiring manager the role reports to, (2) a senior recruiter at that employer, (3) a senior executive in the role's function or industry, (4) a strict fact-checker who flags any line not backed by Ground truth.
+- Each gets the posting, resume text, letter text and the confirmed facts, and returns: what it takes to succeed in the role; where the person goes above and beyond what is asked (cited to resume lines); a score out of 10 and what adds a point; up to 8 exact line edits using confirmed facts only; the 5 interview questions they would ask and their best answer to each.
+- Apply the edits that stay inside ground truth. Record scores in packet.md.
+
+**Stage 7. QA gate (never send a file before this passes).**
+- `python3 builder/make_resume.py ...` prints QA PASSED with the page count set in profile.json.
+- `python3 builder/clean_meta.py <packet>/*.pdf` first, then `python3 builder/overreach_check.py <packet dir>` passes: resume page count, letter 1 page, no em dashes, no hyphen line breaks, no banned names or phrases, no hidden characters, metadata clean.
+
+**Stage 8. Referral path.**
+- Check for a contact at the employer (LinkedIn connections, inbox). Ask the contact how that employer's referral works. If the referral platform sends a link, apply through that link. Either way, the contact also emailing the resume to the hiring manager helps. Offer a draft note for the contact (never send it).
+
+**Stage 9. Hand-over to the person (one role at a time).**
+- Verified apply link (or referral instructions), location and pay, salary ask, required education, coding bar, panel scores, odds, form answers, and the interview prep (panel questions with their best answers). Log everything in packet.md and commit.
+
+**No hand-over before OVERREACH is complete:** never send the person an apply link, resume, cover letter, or form answers for a role until all nine OVERREACH stages are done on the current files, including a fresh three-reviewer panel with its edits applied, and overreach_check.py passes. No partial hand-overs, no 'panel still running' messages with links.
+
+**OVERREACH on older packets:** a packet built before OVERREACH, or refreshed with any change, gets a fresh three-reviewer panel on the current files. An older panel never counts as Stage 6.
+
+
+
+## Ground truth about the person (do not contradict or embellish)
+
+(Filled in during setup, Step 2 of AGENTS.md. Only facts the person confirmed. Include a NOT DONE list.)
+
+## Writing rules
+- Plain words, the person's own voice, no em dashes, no buzzwords.
+- Never invent metrics, titles, employers, tools, degrees or customers.
+- Personality or culture questions on forms: the person writes those answers themselves.

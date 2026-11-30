@@ -1,0 +1,20 @@
+{
+ "_note": "Your personal settings. Your AI assistant fills this in during setup (AGENTS.md). Edit any time.",
+ "name": "YOUR NAME",
+ "contact_line": "City, ST | (000) 000-0000 | you@email.com | linkedin.com/in/you",
+ "search": {
+  "pay_floor": 0,
+  "locations": "Remote US, plus your home city; say if open to relocation",
+  "title_include": ["product manager", "program manager", "customer success", "implementation", "operations (manager|lead)"],
+  "title_exclude": ["\\bintern\\b", "internship", "new grad", "recruit", "account executive", "\\bvp\\b", "vice president", "chief"],
+  "never_companies": [],
+  "target_keywords": [],
+  "workday_queries": ["product manager", "program manager", "customer success", "operations"],
+  "linkedin_queries": ["product manager", "customer success manager"]
+ },
+ "resume_rules": {
+  "pages": 2,
+  "page_break_before_section": null,
+  "banned_phrases": [["excited to|passionate|leverag|spearhead|synerg|\\bdynamic\\b|\\brobust\\b|thrilled", "AI-sounding wording"]]
+ }
+}

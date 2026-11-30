@@ -1,0 +1,21 @@
+{
+ "_note": "EXAMPLE ONLY. Your AI assistant replaces this with your real master resume during setup. Every line must trace to the Ground truth in PLAYBOOK.md.",
+ "name": "ALEX SAMPLE",
+ "name_plain": "Alex Sample",
+ "docTitle": "Alex Sample Resume",
+ "docSubject": "",
+ "bodySize": 19,
+ "contact": "Houston, TX | (000) 000-0000 | alex@example.com | linkedin.com/in/alexsample",
+ "banner": "OPERATIONS LEADERSHIP | CUSTOMER SUCCESS | PROCESS IMPROVEMENT",
+ "sections": [
+  {"title": "PROFESSIONAL SUMMARY", "paragraph": "Operations manager with 10 years running field teams and rolling out new software to the people who use it. Example text: replace with your own confirmed facts."},
+  {"title": "KEY RESULTS", "lines": ["Example result one  |  Example result two  |  Example result three"]},
+  {"title": "PROFESSIONAL EXPERIENCE", "entries": [
+   {"org": "EXAMPLE COMPANY", "location": "Houston, TX", "roles": [
+    {"title": "Operations Manager", "dates": "2020 - Present", "bullets": ["Example bullet: what you did, for whom, and the result with a real number.", "Example bullet two."]}
+   ]}
+  ]},
+  {"title": "SKILLS", "bullets": ["**Tools:** example, example, example."]},
+  {"title": "EDUCATION & CERTIFICATIONS", "lines": ["**Example certification** | Issuer | Year"]}
+ ]
+}
