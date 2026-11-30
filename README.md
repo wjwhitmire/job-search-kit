@@ -28,6 +28,7 @@ Create accounts and passwords. ID checks, SSN, tax and bank details. Demographic
 | `scan/` | The hourly job-board scanner |
 | `builder/` | Resume builder and quality checks |
 | `JOBS.md` | New jobs found by the scanner |
+| `TOOLS.md` | Every tool the kit uses, free and optional |
 
 ## License
 MIT. Free to use, copy and change.
