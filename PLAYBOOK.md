@@ -1,12 +1,12 @@
 # Playbook
 
-How Claude runs this job search. START_HERE.md sets it up; this file runs it.
+How the AI assistant runs this job search. AGENTS.md sets it up; this file runs it.
 
 ## Daily loop
-1. "Any new jobs?" → check Gmail first (replies, invites, rejections), then `python3 scan/scan.py` and `queue/pending.json`. Skip anything in `data/applied.json`.
+1. "Any new jobs?" → check their email first if connected (replies, invites, rejections), then `python3 scan/scan.py` and `queue/pending.json`. Skip anything in `data/applied.json`.
 2. Present ONE role at a time: verified link, location, pay, education line, coding bar, odds.
 3. On a yes, run OVERREACH below. Packets go in `packets/<date>/<company-role>/`.
-4. Apply together in Chrome: the person signs in; you upload and fill; stop before demographics, consent and Submit.
+4. Apply: if you can drive a browser, the person signs in, you upload and fill, and you stop before demographics, consent and Submit. Otherwise hand them the files and the form answers to paste.
 5. On "done", add the role to `data/applied.json` and commit.
 
 ## OVERREACH: the mandatory method for every role
@@ -38,8 +38,8 @@ OVERREACH is the method for EVERY role. Nothing is handed to the person until ev
 **Stage 5. Full self-review.**
 - Read both documents top to bottom against the posting. Fix consistency (same wording for the same fact), repetition, run-on sentences, hyphen line breaks, anything that reads as AI-written.
 
-**Stage 6. Executive panel (three independent subagents plus a fact-checker, every role).**
-- Reviewers: (1) the hiring manager the role reports to, (2) a senior recruiter at that employer, (3) a senior executive in the role's function or industry, (4) a strict fact-checker who flags any line not backed by Ground truth.
+**Stage 6. Executive panel (four independent reviewers, every role).**
+- Run each reviewer as a separate subagent if your tool supports it; otherwise as a fresh chat using prompts/04-review-panel.md. Reviewers: (1) the hiring manager the role reports to, (2) a senior recruiter at that employer, (3) a senior executive in the role's function or industry, (4) a strict fact-checker who flags any line not backed by Ground truth.
 - Each gets the posting, resume text, letter text and the confirmed facts, and returns: what it takes to succeed in the role; where the person goes above and beyond what is asked (cited to resume lines); a score out of 10 and what adds a point; up to 8 exact line edits using confirmed facts only; the 5 interview questions they would ask and their best answer to each.
 - Apply the edits that stay inside ground truth. Record scores in packet.md.
 
