@@ -1,5 +1,7 @@
 # Job Search Kit
 
+**New here? Read the [Getting Started guide](GUIDE.md).**
+
 A free kit that lets an AI assistant run your job search: it finds new jobs within hours of posting, writes a tailored resume and cover letter for each one, checks every line against your real work history, and helps you apply. You stay in control and press Submit yourself.
 
 Works with ChatGPT, Claude, Gemini, Copilot, or any AI chat app. No coding needed.
