@@ -10,12 +10,12 @@ Works with ChatGPT, Claude, Gemini, Copilot, or any AI chat app. No coding neede
 
 **Path A: Chat only (easiest, free AI apps work).** Use the copy-paste prompts in [`prompts/`](prompts/README.md). The AI interviews you, writes your resume, tailors it to each job, and reviews it before you apply.
 
-**Path B: Full automation (needs an AI tool that can work with files, like Claude Code, ChatGPT/Codex, Gemini CLI or Cursor).**
+**Path B: Full automation (needs a paid ChatGPT or Claude plan, or Gemini CLI, Cursor or Copilot).**
 1. Click **Use this template → Create a new repository** and choose **Private** (your copy will hold your personal details).
-2. Open your AI tool with your new copy and attach your resume.
+2. Connect your AI app to your copy and attach your resume. The [Getting Started guide](GUIDE.md#path-b-full-automation-about-30-minutes-once) has click-by-click steps for ChatGPT and Claude.
 3. Say: **"Read AGENTS.md and set me up."**
 
-The AI interviews you, builds your resume, sets your search, and the scanner checks job boards every hour for free (GitHub Actions). New matches appear in `JOBS.md`.
+The AI walks you through 8 steps, one question at a time: your work history, your resume (in your own format if you like), the jobs and industries you want, and a test search. The scanner then checks company job boards and LinkedIn every hour for free (GitHub Actions) and lists new matches in `JOBS.md`, with a note on why it dropped anything. With the ChatGPT desktop app or Claude in Chrome, the AI fills in each application in your own browser and stops before Submit.
 
 ## What you always do yourself
 Create accounts and passwords. ID checks, SSN, tax and bank details. Demographic questions and consent boxes. Pressing Submit. Sending any email. Answering interviews yourself, with no live AI help.

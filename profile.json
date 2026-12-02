@@ -1,16 +1,21 @@
 {
- "_note": "Your personal settings. Your AI assistant fills this in during setup (AGENTS.md). Edit any time.",
+ "_note": "Your personal settings. Your AI assistant fills this in during setup (AGENTS.md, Step 4). Edit any time. The values below are examples only.",
  "name": "YOUR NAME",
  "contact_line": "City, ST | (000) 000-0000 | you@email.com | linkedin.com/in/you",
  "search": {
   "pay_floor": 0,
-  "locations": "Remote US, plus your home city; say if open to relocation",
-  "title_include": ["product manager", "program manager", "customer success", "implementation", "operations (manager|lead)"],
-  "title_exclude": ["\\bintern\\b", "internship", "new grad", "recruit", "account executive", "\\bvp\\b", "vice president", "chief"],
+  "work_setup": "any",
+  "home_state": "",
+  "us_only": true,
+  "industries": ["tech", "medical", "energy", "industrial", "finance", "legal"],
+  "title_include": ["product manager", "program manager", "customer success", "operations (manager|lead)"],
+  "title_maybe": [],
+  "description_include": [],
+  "title_exclude": ["\\bintern\\b", "internship", "new grad", "early career", "\\bvp\\b", "vice president", "chief"],
   "never_companies": [],
   "target_keywords": [],
   "workday_queries": ["product manager", "program manager", "customer success", "operations"],
-  "linkedin_queries": ["product manager", "customer success manager"]
+  "linkedin_queries": ["product manager", "program manager", "customer success manager", "operations manager"]
  },
  "resume_rules": {
   "pages": 2,

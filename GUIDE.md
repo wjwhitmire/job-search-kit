@@ -126,27 +126,73 @@ JOB POSTING, MY RESUME, MY FACTS LIST, AND WHO I'M MEETING:
 
 ## Path B: full automation (about 30 minutes, once)
 
-1. **Make a free GitHub account** at [github.com](https://github.com).
-2. **Copy the kit.** At the top of [this page](https://github.com/wjwhitmire/job-search-kit), click the green **Use this template** button, then **Create a new repository**. Name it `job-search-kit` and choose **Private**, because your copy will hold your personal details.
-3. **Turn on the hourly job scan.** In your new copy, click the **Actions** tab, then **Enable**. It checks job boards every hour for free and lists new matches in a file called `JOBS.md`.
-4. **Open your AI tool with your copy.** For example:
-    - Claude: start a new task in Claude Code and attach your repo
-    - ChatGPT: open Codex and connect your GitHub repo
-    - Gemini CLI, Cursor or GitHub Copilot: open your repo in the tool
-5. **Attach your resume and type:**
+You need a paid plan on one AI app (ChatGPT Plus or Claude Pro, for example) and a free GitHub account. Pick your app below and follow only that list.
+
+### Part 1: your copy of the kit (everyone, 5 minutes)
+
+1. **Make a free GitHub account** at [github.com/signup](https://github.com/signup). You'll get a code by email to confirm it.
+2. **Copy the kit.** Open [this page](https://github.com/wjwhitmire/job-search-kit), click the green **Use this template** button, then **Create a new repository**. Name it `job-search-kit`, choose **Private** (your copy will hold your personal details), and click **Create repository**.
+3. **Check the job scan is on.** In your new copy, click the **Actions** tab. If you see a green **I understand my workflows, go ahead and enable them** button, click it. If you see a list with "scan" in it, it's already on.
+
+### Part 2: connect your AI app
+
+**If you use ChatGPT (Plus or higher):**
+1. In Chrome, go to [chatgpt.com/codex](https://chatgpt.com/codex) and sign in.
+2. Click **Default environment** under the message box, hover **Cloud**, and click **Connect GitHub**. On GitHub's page, click **Authorize**. If it asks which repositories, choose **Only select repositories**, pick `job-search-kit`, and save.
+3. Back in Codex, open the same menu and click **Create environment**. Tick `job-search-kit` and click **Get started**. Codex sets up its workspace and tests the resume builder (about 2 minutes). When it says it saved a draft, click **Edit environment**, then **Save for future chats**.
+4. Click **New chat**, pick the `job-search-kit` environment under the message box, attach your resume with the **+** button, and type the setup line below.
+
+**If you use Claude (Pro or higher):**
+1. Go to [claude.ai/code](https://claude.ai/code), sign in, and connect GitHub when it asks.
+2. Start a new task, choose your `job-search-kit` repo, attach your resume, and type the setup line below.
+
+**Gemini CLI, Cursor or GitHub Copilot:** open your `job-search-kit` copy in the tool, attach your resume, and type the setup line below.
+
+### Part 3: start setup
+
+Type exactly this:
 
 ```
 Read AGENTS.md and set me up.
 ```
 
-The AI takes it from there, one question at a time. It interviews you, builds your resume, sets your search (job titles, pay, locations, companies to skip) and runs your first application with you.
+The AI walks you through 8 steps, one question at a time, and tells you which step it's on ("Step 3 of 8"). It interviews you about your work, builds your resume (keeping your own resume's look if you want), asks what jobs you want and in which industries, tests the job search, and does your first application with you. Every step is saved to your GitHub copy, so nothing gets lost.
+
+**If the AI skips a step or stops saving to GitHub,** say: "Follow AGENTS.md exactly. Which step are we on? Save and push what we have."
+
+### Part 4: let it fill in applications for you (optional, recommended)
+
+The AI can open each application in your own Chrome, where you're already signed in, fill in every field and upload your resume and cover letter. It stops before **Submit** so you can check everything and click it yourself.
+
+**ChatGPT:**
+1. Install the ChatGPT desktop app from [chatgpt.com/download](https://chatgpt.com/download) (**Download for Windows** or Mac) and sign in.
+2. In the app, click your profile picture → **Settings → Computer use**. Choose **Chrome** and click **Install extension**, then **Add to Chrome**.
+3. In Chrome, click the puzzle-piece icon, then the three dots next to **ChatGPT** → **Manage extension**, and turn on **Allow access to file URLs**. Without this it can't upload your resume.
+4. In the app, switch to **Work** (top of the window). To apply, type something like: `@Chrome apply to the job we just picked: download my packet from my GitHub repo, fill in every field, upload my resume and cover letter, and stop before Submit.`
+
+**Claude:** install [Claude in Chrome](https://chromewebstore.google.com/detail/claude/fcoeoabgfenejglbffodgkkbkcdhcgfn), sign in, and ask Claude to fill in the application.
+
+Skip third-party browser plugins for this. They run in a separate browser in the cloud, so they're slow and make you sign in to every site again.
 
 ## Every day after setup
 
 - **Path A:** find a job you like, paste it into Prompt 3, run Prompt 4 to check it, then apply.
-- **Path B:** open your AI tool and type **"Any new jobs?"** It shows you the best new match with the pay, location, odds and whether it needs coding. Say yes and it builds and checks your resume and cover letter, then helps you apply.
+- **Path B:** open your AI and type **"Any new jobs?"** It shows you the best new match with the pay, location, odds and whether it needs coding. Say yes and it builds and checks your resume and cover letter, then fills in the application (Part 4) or gives you the files and answers.
+- Your matches are always listed in `JOBS.md` in your GitHub copy, with a note at the top saying what the last scan read and why it dropped jobs.
 
 When you apply, tell the AI "done" so it never shows you that job again.
+
+## If something goes wrong
+
+| What you see | What to do |
+| --- | --- |
+| The scan found 0 jobs | Ask your AI: "Why isn't it finding anything? Read data/scan_report.json." It will show which setting is dropping jobs and offer a fix. |
+| Only tech jobs show up | Ask: "Search all industries: medical, energy, finance, legal and the rest. Add LinkedIn searches for my titles in each one." |
+| The AI made a file but you can't download it | Ask: "Push it to my GitHub repo and give me the link." |
+| The AI asks you to fill in a template with brackets | Answer its questions one at a time instead, or say: "Ask me each question separately." |
+| A screening question would screen you out | Answer it truthfully. Your AI will tell you the odds; you decide whether to apply. |
+| Some company boards show as failed | Normal now and then (busy job sites). They retry every hour. If one fails every time, ask your AI to remove it. |
+| The AI says it can't reach job sites | Expected from cloud workspaces. The real scan runs on GitHub every hour. To test, ask it to run the GitHub workflow, or click **Actions → scan → Run workflow** yourself. |
 
 ## Tools it uses
 
@@ -162,7 +208,7 @@ Everything you need is free. The optional tools help on job sites that block sim
 | [Firecrawl](https://www.firecrawl.dev) | Lets the AI search the web and read job pages that load slowly or with JavaScript | Free monthly credits, paid above that | Optional |
 | [Scrapling](https://github.com/D4Vinci/Scrapling) | Open-source tool that reads public web pages that block simple requests | Free | Optional |
 | [Agent-Reach](https://github.com/Panniantong/Agent-Reach) | Lets the AI read posts across social platforms, like hiring posts | Free | Optional |
-| Browser control (Claude in Chrome, ChatGPT agent) | Fills application forms while you watch | Included with those apps | Optional |
+| Browser control (ChatGPT desktop app with its Chrome extension, or Claude in Chrome) | Fills in applications in your own Chrome while you watch | Included with those apps | Optional, recommended |
 | Email connector (Gmail, Outlook) | Spots interview invites and drafts replies; never sends on its own | Included with most AI apps | Optional |
 
 The full list with setup notes is in [TOOLS.md](TOOLS.md).

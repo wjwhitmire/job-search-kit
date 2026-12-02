@@ -3,10 +3,10 @@
 How the AI assistant runs this job search. AGENTS.md sets it up; this file runs it.
 
 ## Daily loop
-1. "Any new jobs?" → check their email first if connected (replies, invites, rejections), then `python3 scan/scan.py` and `queue/pending.json`. Skip anything in `data/applied.json`.
+1. "Any new jobs?" → check their email first if connected (replies, invites, rejections), then pull the repo and read `queue/pending.json` (the GitHub scan updates it every hour; don't rerun the scan from a cloud workspace, where job sites are usually blocked). Skip anything in `data/applied.json`. If there are no new matches, say so and give the top reasons from `data/scan_report.json`.
 2. Present ONE role at a time: verified link, location, pay, education line, coding bar, odds.
 3. On a yes, run OVERREACH below. Packets go in `packets/<date>/<company-role>/`.
-4. Apply: if you can drive a browser, the person signs in, you upload and fill, and you stop before demographics, consent and Submit. Otherwise hand them the files and the form answers to paste.
+4. Apply: push the packet to GitHub first. If you can drive their browser (ChatGPT desktop app with its Chrome extension, or Claude in Chrome), download the packet files from GitHub to their Downloads folder, open the employer's application, fill every field from Ground truth, upload from Downloads, and stop before demographics, consent and Submit. Ask before answering anything not in Ground truth (address, middle name, how they found the job), one question at a time. Otherwise hand them the GitHub links to the files and the form answers to paste.
 5. On "done", add the role to `data/applied.json` and commit.
 
 ## OVERREACH: the mandatory method for every role
@@ -28,7 +28,7 @@ OVERREACH is the method for EVERY role. Nothing is handed to the person until ev
 - If a requirement looks like something the person has probably done but it is not confirmed (e.g. a tool or a type of work), ASK them in one line before writing it. Add confirmed answers to Ground truth below.
 - Never invent. Never present roadmap or planned work as done. Avoid labels that invite an interview trap: use the plain name for what they actually did.
 
-**Stage 4. Build from master/master.json with surgical tailoring.**
+**Stage 4. Build from the master resume with surgical tailoring** (`master/master.json`, or a copy of their own resume file in `master/` if they kept their own format; keep its layout, fonts and section order).
 - Banner opens with the posting title.
 - Summary leads with what this role needs, in the posting's own words (verbatim keywords where backed by facts). Background that does not serve this role goes last.
 - Key results, bullet order and skills lines reordered and reworded for the posting. Drop lines that are noise for this role.
@@ -53,9 +53,9 @@ OVERREACH is the method for EVERY role. Nothing is handed to the person until ev
 **Stage 9. Hand-over to the person (one role at a time).**
 - Verified apply link (or referral instructions), location and pay, salary ask, required education, coding bar, panel scores, odds, form answers, and the interview prep (panel questions with their best answers). Log everything in packet.md and commit.
 
-**No hand-over before OVERREACH is complete:** never send the person an apply link, resume, cover letter, or form answers for a role until all nine OVERREACH stages are done on the current files, including a fresh three-reviewer panel with its edits applied, and overreach_check.py passes. No partial hand-overs, no 'panel still running' messages with links.
+**No hand-over before OVERREACH is complete:** never send the person an apply link, resume, cover letter, or form answers for a role until all nine OVERREACH stages are done on the current files, including a fresh four-reviewer panel with its edits applied, and overreach_check.py passes. No partial hand-overs, no 'panel still running' messages with links.
 
-**OVERREACH on older packets:** a packet built before OVERREACH, or refreshed with any change, gets a fresh three-reviewer panel on the current files. An older panel never counts as Stage 6.
+**OVERREACH on older packets:** a packet built before OVERREACH, or refreshed with any change, gets a fresh four-reviewer panel on the current files. An older panel never counts as Stage 6.
 
 
 

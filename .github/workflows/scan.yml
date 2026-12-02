@@ -5,8 +5,12 @@ on:
   workflow_dispatch:
     inputs:
       window_hours:
-        description: "Only list roles posted within this many hours"
-        default: "3"
+        description: "How far back to look, in hours. 168 = the last 7 days (use this for a test run)."
+        default: "168"
+      check_only:
+        description: "Only check that every company job board answers (no job search)"
+        type: boolean
+        default: false
 permissions:
   contents: write
 concurrency:
@@ -14,14 +18,22 @@ concurrency:
   cancel-in-progress: false
 jobs:
   scan:
+    # The public template never scans; your own copy does.
+    if: github.repository != 'wjwhitmire/job-search-kit' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: python scan/scan.py "${{ github.event.inputs.window_hours || '3' }}"
+      - name: Scan job boards
+        run: |
+          if [ "${{ github.event.inputs.check_only }}" = "true" ]; then
+            python scan/scan.py --check
+          else
+            python scan/scan.py "${{ github.event.inputs.window_hours || '3' }}"
+          fi
       - run: python scan/jobs_md.py
       - name: Save results
         run: |
@@ -29,5 +41,5 @@ jobs:
           git config user.email "job-scan-bot@users.noreply.github.com"
           git add data queue JOBS.md
           git diff --cached --quiet || git commit -m "scan: $(date -u +%Y-%m-%dT%H:%MZ)"
-          git pull --rebase -X ours origin main || true
-          git push
+          git pull --rebase -X ours origin "${GITHUB_REF_NAME}" || true
+          git push origin "HEAD:${GITHUB_REF_NAME}"
