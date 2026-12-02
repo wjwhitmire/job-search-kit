@@ -6,29 +6,25 @@ Writes:
   queue/jobs/<id>.md     full posting text for each match
   data/seen.json         every posting id ever seen (so edits never requeue)
   data/scan_status.json  per-company result of the last scan (bad tokens show here)
+  data/scan_report.json  why each posting was kept or dropped in the last scan (plain-English reasons)
+
+Usage:
+  python3 scan/scan.py            normal hourly scan (postings from the last 3 hours)
+  python3 scan/scan.py 168        test scan: look back 7 days
+  python3 scan/scan.py --check    only check that every company board in scan/companies.json answers
 """
-import datetime as dt, html, json, re, sys, urllib.request
+import datetime as dt, html, json, re, sys, time, urllib.error, urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-WINDOW_HOURS = float(sys.argv[1]) if len(sys.argv) > 1 else 3
-PAY_FLOOR = 150_000
+ARGS = [a for a in sys.argv[1:] if not a.startswith("--")]
+CHECK_ONLY = "--check" in sys.argv
+WINDOW_HOURS = float(ARGS[0]) if ARGS else 3
+PAY_FLOOR = 0
 NOW = dt.datetime.now(dt.timezone.utc)
 
-INCLUDE = [r"forward[- ]deployed", r"deployment", r"customer success", r"success (manager|lead)",
-           r"implementation", r"solutions? (architect|consultant|engineer|strategist|lead)",
-           r"program manager", r"product manager", r"technical account", r"enablement",
-           r"adoption", r"\bai (operations|governance|strategist|lead)", r"strategist",
-           r"field (engineer|operations|deployment)", r"operations (lead|manager)", r"governance",
-           r"product owner", r"engagement manager", r"technical program",
-           r"drilling", r"\bdigital\b", r"automation (lead|manager|engineer|specialist)", r"real[- ]time", r"\brtoc\b",
-           r"operations technology", r"remote operations", r"operations cent(er|re)", r"data cent(er|re) (operations|program|project|deployment)", r"\broc\b", r"industrial ai", r"ai product", r"ai (deployment|implementation|adoption)", r"customer (engineer|outcomes)"]
-EXCLUDE = [r"\bintern\b", r"internship", r"new grad", r"recruit", r"sales development", r"\bsdr\b",
-           r"\bbdr\b", r"account executive", r"counsel", r"legal", r"paralegal", r"accountant",
-           r"payroll", r"tax\b", r"designer", r"research scientist", r"phd", r"software engineer",
-           r"site reliability", r"security engineer", r"data scientist", r"marketing manager",
-           r"people partner", r"people program", r"hr business", r"marketing", r"pricing", r"anaplan", r"sales enablement", r"payments?\b", r"workday", r"salesforce admin", r"it strategy", r"\(?(dutch|german|french|italian|spanish|japanese|korean|mandarin|portuguese|arabic|polish|nordic|hebrew)[- ]speaking", r"executive assistant", r"\bvp\b", r"vice president",
-           r"chief", r"\bhead of\b", r"associate product manager", r"\bapm\b", r"benefits", r"early career", r"new grad", r"graduate program", r"\b20\d\dUS[HG]\b"]
+INCLUDE = []  # set title_include in profile.json during setup
+EXCLUDE = [r"intern", r"internship", r"new grad", r"early career", r"graduate program"]
 AI_SIDE = re.compile(r"\b(ai|a\.i\.|machine learning|ml|automation|autonomous|digital|data|analytics|software|platform|intelligence)\b", re.I)
 US = re.compile(r"(united states|\bUSA?\b|remote|anywhere|"
                 r"\b(AL|AK|AZ|AR|CA|CO|CT|DE|FL|GA|HI|ID|IL|IN|IA|KS|KY|LA|ME|MD|MA|MI|MN|MS|MO|MT|NE|NV|NH|NJ|NM|NY|NC|ND|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VT|VA|WA|WV|WI|WY|DC)\b|"
@@ -42,12 +38,28 @@ NON_US = re.compile(r"\b(canada|toronto|vancouver|montreal|uk|united kingdom|lon
 US_STRICT = re.compile(US.pattern.replace("remote|anywhere|", ""), re.I)
 
 
+def _open(req, tries=4):
+    """Open a URL politely. Rate limits (429) and server hiccups (5xx) wait and retry,
+    honoring Retry-After, instead of failing the whole company."""
+    for i in range(tries):
+        try:
+            return urllib.request.urlopen(req, timeout=30).read()
+        except urllib.error.HTTPError as e:
+            if e.code not in (429, 500, 502, 503, 504) or i == tries - 1:
+                raise
+            wait = e.headers.get("Retry-After") if e.headers else None
+            time.sleep(min(float(wait), 60) if wait and wait.isdigit() else 5 * (i + 1))
+        except (urllib.error.URLError, TimeoutError):
+            if i == tries - 1:
+                raise
+            time.sleep(5 * (i + 1))
+
+
 def get(url, data=None):
     req = urllib.request.Request(url, data=json.dumps(data).encode() if data is not None else None,
                                  headers={"User-Agent": "Mozilla/5.0 job-pipeline",
                                           "Content-Type": "application/json", "Accept": "application/json"})
-    with urllib.request.urlopen(req, timeout=30) as r:
-        return json.loads(r.read())
+    return json.loads(_open(req))
 
 
 def strip_html(s):
@@ -114,25 +126,29 @@ def fetch_lever(c):
                "text": pay + (j.get("descriptionPlain") or "") + "\n\n" + lists + "\n\n" + (j.get("additionalPlain") or "")}
 
 
-WORKDAY_QUERIES = ["AI", "automation", "digital", "deployment", "program manager", "product manager",
-                   "customer success", "drilling", "implementation"]
+WORKDAY_QUERIES = []  # set workday_queries in profile.json during setup
+WORKDAY_PAUSE = 2.5     # seconds between Workday requests; Workday rate-limits fast scanners
 
 
 def fetch_workday(c):
     base = f"https://{c['host']}/wday/cxs/{c['tenant']}/{c['site']}"
     seen_paths = set()
-    for q in c.get("queries", WORKDAY_QUERIES):
+    for q in c.get("queries") or WORKDAY_QUERIES or [""]:
         d = get(f"{base}/jobs", {"appliedFacets": {}, "limit": 20, "offset": 0, "searchText": q})
+        time.sleep(WORKDAY_PAUSE)
         for j in d.get("jobPostings", []):
             path = j.get("externalPath", "")
             if path in seen_paths:
                 continue
             seen_paths.add(path)
             po = (j.get("postedOn") or "").lower()
+            days = re.search(r"(\d+)\+? days? ago", po)
             if "today" in po:
                 posted = NOW - dt.timedelta(hours=1)
             elif "yesterday" in po:
                 posted = NOW - dt.timedelta(hours=24)
+            elif days:
+                posted = NOW - dt.timedelta(days=int(days.group(1)))
             else:
                 posted = NOW - dt.timedelta(days=30)
             yield {"id": f"wd-{c['tenant']}-{path.rsplit('_', 1)[-1]}", "title": j.get("title", ""),
@@ -149,10 +165,10 @@ def fetch_rmk(c):
     """SuccessFactors Recruiting Marketing (jobs.<company>.com/search) boards, e.g. ExxonMobil."""
     import urllib.parse
     seen_paths = set()
-    for q in c.get("queries", WORKDAY_QUERIES):
+    for q in c.get("queries") or WORKDAY_QUERIES or [""]:
         url = f"https://{c['host']}/search/?q={urllib.parse.quote(q)}&sortColumn=referencedate&sortDirection=desc"
         req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 job-pipeline"})
-        page = urllib.request.urlopen(req, timeout=30).read().decode("utf-8", "ignore")
+        page = _open(req).decode("utf-8", "ignore")
         for row in re.findall(r'<tr class="data-row".*?</tr>', page, re.S):
             m = re.search(r'href="(/job/[^"]+)"[^>]*>([^<]+)</a>', row)
             if not m or m.group(1) in seen_paths:
@@ -175,7 +191,7 @@ def fetch_rmk(c):
 def get_html(url):
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) job-pipeline",
                                                "Accept-Language": "en-US,en;q=0.9"})
-    return urllib.request.urlopen(req, timeout=30).read().decode("utf-8", "ignore")
+    return _open(req).decode("utf-8", "ignore")
 
 
 GOOGLE_BASE = "https://www.google.com/about/careers/applications/jobs/results"
@@ -299,18 +315,8 @@ def fetch_meta(c):
         time.sleep(0.5)
 
 
-TARGET = re.compile(r"(drilling|oilfield|oil (and|&) gas|\brig\b|wells?\b|upstream|midstream|pipeline|refin|petro|energy|utilit|power|grid|"
-                    r"industrial|manufactur|mining|\bOT\b|operations technology|scada|predictive maintenance|field (operations|deployment)|"
-                    r"helmerich|nabors|patterson|\bnov\b|weatherford|pason|corva|enverus|halliburton|baker hughes|cognite|seeq|gecko)", re.I)
-LINKEDIN_QUERIES = ["drilling software", "oilfield digital", "rig automation", "drilling product manager",
-                    "industrial AI", "industrial automation product manager", "energy software customer success",
-                    "oil and gas AI", "predictive maintenance deployment", "operations technology deployment",
-                    "AI program manager", "technical program manager AI", "forward deployed", "AI deployment",
-                    "AI customer success manager", "AI governance", "AI strategy", "AI implementation manager",
-                    "drilling automation", "remote operations center", "data center operations program manager",
-                    "solutions architect AI", "product operations AI", "AI adoption",
-                    "forward deployed engineer", "forward deployed robotics", "forward deployed energy",
-                    "forward deployed industrial", "deployment strategist", "forward deployed program manager"]
+TARGET = re.compile(r"a^")  # set target_keywords in profile.json
+LINKEDIN_QUERIES = []  # set linkedin_queries in profile.json during setup
 LINKEDIN_SKIP = re.compile(r"\b(lensa|jobot|dice|talentify|actalent|insight global|teksystems|robert half|randstad|kforce|"
                            r"cybercoders|motion recruitment|jobs via|hirestar|haystack|crossing hurdles|outlier|dataannotation|"
                            r"mercor|alignerr|braintrust|remotehunter|jobright|turing)\b", re.I)
@@ -319,13 +325,15 @@ LINKEDIN_SKIP = re.compile(r"\b(lensa|jobot|dice|talentify|actalent|insight glob
 def fetch_linkedin(c):
     """LinkedIn public (logged-out) job search: no account, so no risk to your profile.
     One page per query, last N hours, US. Company comes from each card."""
-    import time, urllib.parse
-    hours = c.get("hours", 3)
+    import urllib.parse
+    hours = min(max(c.get("hours", 3), WINDOW_HOURS), 720)  # a 7-day test really searches 7 days
+    pages = c.get("pages", 2 if hours > 24 else 1)
+    remote = "&f_WT=2" if c.get("remote_only") else ""
     found = {}
-    for q in c.get("queries", LINKEDIN_QUERIES):
+    for q, start in [(q, 25 * p) for q in (c.get("queries") or LINKEDIN_QUERIES) for p in range(pages)]:
         url = ("https://www.linkedin.com/jobs-guest/jobs/api/seeMoreJobPostings/search?keywords="
                + urllib.parse.quote(q) + "&location=" + urllib.parse.quote(c.get("location", "United States"))
-               + f"&f_TPR=r{int(hours * 3600)}&start=0")
+               + f"&f_TPR=r{int(hours * 3600)}{remote}&start={start}")
         try:
             pg = get_html(url)
         except Exception:
@@ -345,7 +353,8 @@ def fetch_linkedin(c):
             found[jid.group(1)] = {"id": f"li-{jid.group(1)}", "title": html.unescape(title.group(1).strip()),
                                    "company": company, "url": f"https://www.linkedin.com/jobs/view/{jid.group(1)}",
                                    "location": html.unescape(loc.group(1).strip()) if loc else "",
-                                   "posted": NOW - dt.timedelta(hours=1), "text": "", "_linkedin_detail": jid.group(1)}
+                                   "posted": (parse_iso(when.group(1) + "T12:00:00+00:00") if when else None) or NOW - dt.timedelta(hours=1),
+                                   "text": "", "_linkedin_detail": jid.group(1)}
         time.sleep(1.5)
     yield from found.values()
 
@@ -367,12 +376,48 @@ def norm(s):
 # ---- Personal settings come from profile.json (filled in during setup) ----
 PROFILE = json.load(open(ROOT / "profile.json"))
 _S = PROFILE["search"]
-PAY_FLOOR = _S.get("pay_floor", 0)
+PAY_FLOOR = _S.get("pay_floor", 0) or 0
 INCLUDE = _S.get("title_include") or INCLUDE
 EXCLUDE = _S.get("title_exclude") or EXCLUDE
+TITLE_MAYBE = _S.get("title_maybe") or []            # broad titles kept only if the description matches
+DESC_INCLUDE = _S.get("description_include") or []    # words that must appear in the posting for a "maybe" title
 WORKDAY_QUERIES = _S.get("workday_queries") or WORKDAY_QUERIES
 LINKEDIN_QUERIES = _S.get("linkedin_queries") or LINKEDIN_QUERIES
 TARGET = re.compile("|".join(_S.get("target_keywords") or ["a^"]), re.I)
+WORK_SETUP = (_S.get("work_setup") or "any").lower()  # remote | hybrid | onsite | any
+HOME_STATE = (_S.get("home_state") or "").upper()     # e.g. TX; remote jobs limited to other states are flagged
+US_ONLY = _S.get("us_only", True)
+
+REMOTE_WORDS = re.compile(r"\b(remote|work from home|wfh|anywhere in the (us|u\.s\.|united states)|distributed|virtual)\b", re.I)
+ONSITE_ONLY = re.compile(r"\b(this (role|position|job) is (fully )?(on[- ]?site|in[- ]office|in[- ]person)|"
+                         r"(must|required to) (work|be) (on[- ]?site|in[- ]office|in the office)|no remote|not (a )?remote|"
+                         r"(\d|three|four|five) days (a|per) week in (the )?office)\b", re.I)
+HYBRID = re.compile(r"\bhybrid\b", re.I)
+STATES = "AL AK AZ AR CA CO CT DE FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY DC".split()
+
+
+def work_setup_check(j):
+    """Decide if a posting fits the person's work setup. Returns (keep, reason, flags).
+    Job boards (LinkedIn especially) often show a city on remote jobs, so a city label alone
+    never rejects a job: the posting text decides, and anything unclear is kept and flagged."""
+    loc, text = j.get("location") or "", j.get("text") or ""
+    both = loc + "\n" + text[:20000]
+    flags = []
+    if US_ONLY and NON_US.search(loc) and not US_STRICT.search(loc) and not re.search(r"\b(us|u\.s\.|united states)\b", loc, re.I):
+        return False, "outside the US", flags
+    if WORK_SETUP in ("remote",):
+        remote_said = REMOTE_WORDS.search(both)
+        if ONSITE_ONLY.search(text) and not remote_said:
+            return False, "on-site only (from the posting text)", flags
+        if HYBRID.search(both) and not remote_said:
+            return False, "hybrid, not remote (from the posting text)", flags
+        if not remote_said:
+            flags.append("remote not stated: check the employer's page")
+        if HOME_STATE and remote_said:
+            listed = set(re.findall(r"\b(" + "|".join(STATES) + r")\b", text[:20000]))
+            if len(listed) >= 3 and HOME_STATE not in listed:
+                flags.append(f"remote may exclude {HOME_STATE}: check the listed states")
+    return True, "", flags
 
 
 def main():
@@ -381,7 +426,14 @@ def main():
     seen = json.load(open(ROOT / "data/seen.json"))
     pending = json.load(open(ROOT / "queue/pending.json"))
     (ROOT / "queue/jobs").mkdir(parents=True, exist_ok=True)
-    status, added = {}, []
+    status, added, report = {}, [], []
+    counts = {}
+
+    def drop(j, cname, reason):
+        counts[reason] = counts.get(reason, 0) + 1
+        if len(report) < 400:
+            report.append({"company": cname, "title": j.get("title", ""), "location": j.get("location", ""),
+                           "url": j.get("url", ""), "reason": reason})
 
     def blocked(company, title):
         for a in applied:
@@ -390,11 +442,26 @@ def main():
         never = [norm(x) for x in PROFILE['search'].get('never_companies', [])]
         return any(n and n in norm(company) for n in never)
 
+    def title_fit(t):
+        if any(re.search(p, t, re.I) for p in EXCLUDE):
+            return "excluded"
+        if any(re.search(p, t, re.I) for p in INCLUDE):
+            return "yes"
+        if any(re.search(p, t, re.I) for p in TITLE_MAYBE):
+            return "maybe"
+        return "no"
+
+    if not INCLUDE:
+        print("profile.json has no title_include yet: finish setup Step 4 first.")
+
     for c in companies:
         try:
             c["_seen"] = seen
             jobs = list(FETCH[c["ats"]](c))
             c.pop("_seen", None)
+            if CHECK_ONLY:
+                status[c["name"]] = {"ok": True, "jobs": len(jobs)}
+                continue
             prefix = {"google": "gg-", "apple": "ap-", "meta": "mt-"}.get(c["ats"])
             if prefix and not any(k.startswith(prefix) for k in seen):
                 # First Google/Apple/Meta scan: record the current board as seen instead of queueing all of it.
@@ -403,30 +470,39 @@ def main():
                 status[c["name"]] = {"ok": True, "jobs": len(jobs), "seeded": True}
                 continue
             status[c["name"]] = {"ok": True, "jobs": len(jobs)}
-        except Exception as e:  # bad token or API change
+        except Exception as e:  # bad token, API change or a board that keeps rate-limiting
             status[c["name"]] = {"ok": False, "error": str(e)[:200]}
             continue
         for j in jobs:
             if j["id"] in seen:
                 continue
-            seen[j["id"]] = NOW.isoformat()
             t = j["title"]
             cname = j.get("company") or c["name"]
-            if not any(re.search(p, t, re.I) for p in INCLUDE) or any(re.search(p, t, re.I) for p in EXCLUDE):
+            fit = title_fit(t)
+            if fit in ("no", "excluded"):
+                # Not remembered as seen, so a job reappears if the title settings change later.
+                # (Google, Apple and Meta crawl until they hit known ids, so those are always remembered.)
+                if c["ats"] in ("google", "apple", "meta"):
+                    seen[j["id"]] = NOW.isoformat()
+                counts["title doesn't match the search" if fit == "no" else "title on the exclude list"] = \
+                    counts.get("title doesn't match the search" if fit == "no" else "title on the exclude list", 0) + 1
                 continue
             window = max(WINDOW_HOURS, 48) if c.get("priority") else WINDOW_HOURS
             if j["posted"] and (NOW - j["posted"]).total_seconds() > window * 3600:
+                counts["posted before the scan window"] = counts.get("posted before the scan window", 0) + 1
                 continue
+            seen[j["id"]] = NOW.isoformat()
             if blocked(cname, t):
+                drop(j, cname, "already applied or on the never list")
                 continue
             key = "k:" + norm(cname) + "|" + norm(t)
             if key in seen:
+                drop(j, cname, "same company and title already found")
                 continue
             seen[key] = NOW.isoformat()
             if j.get("_detail_html"):
                 try:
-                    req = urllib.request.Request(j["_detail_html"], headers={"User-Agent": "Mozilla/5.0 job-pipeline"})
-                    pg = urllib.request.urlopen(req, timeout=30).read().decode("utf-8", "ignore")
+                    pg = _open(urllib.request.Request(j["_detail_html"], headers={"User-Agent": "Mozilla/5.0 job-pipeline"})).decode("utf-8", "ignore")
                     body = re.search(r'class="jobdescription"[^>]*>(.*?)</span>\s*</div>', pg, re.S)
                     j["text"] = strip_html(body.group(1) if body else pg)[:30000]
                 except Exception:
@@ -435,6 +511,9 @@ def main():
                 try:
                     dd = get(j["_detail"])["jobPostingInfo"]
                     j["text"] = strip_html(dd.get("jobDescription", ""))
+                    j["location"] = dd.get("location") or j["location"]
+                    if c["ats"] == "workday":
+                        time.sleep(WORKDAY_PAUSE)
                 except Exception:
                     pass
             if j.get("_linkedin_detail"):
@@ -448,29 +527,49 @@ def main():
                 except Exception:
                     pass
                 t = j["title"]
-                if not any(re.search(p, t, re.I) for p in INCLUDE) or any(re.search(p, t, re.I) for p in EXCLUDE) \
-                        or blocked(cname, t):
+                fit = title_fit(t)
+                if fit in ("no", "excluded") or blocked(cname, t):
+                    drop(j, cname, "title doesn't match the search")
                     continue
+            if fit == "maybe" and not any(re.search(p, j["text"], re.I) for p in DESC_INCLUDE):
+                drop(j, cname, "broad title and the description doesn't match")
+                continue
+            keep, why, flags = work_setup_check(j)
+            if not keep:
+                drop(j, cname, why)
+                continue
             pay = max_pay(j["text"][:20000])
             if pay is not None and pay < PAY_FLOOR:
+                drop(j, cname, f"pay tops out at ${int(pay):,}, under the ${int(PAY_FLOOR):,} floor")
                 continue
             traps = sorted({m.group(0) for m in AI_TRAP.finditer(j["text"])})
-            item = {"priority": bool(c.get("priority")), "odds_target": bool(c.get("target") and c["ats"] != "linkedin") or bool(TARGET.search(cname + " " + t)), "ai_instruction_flags": traps, "id": j["id"], "company": cname, "source": c["name"], "title": t, "url": j["url"],
+            item = {"priority": bool(c.get("priority")), "odds_target": bool(c.get("target") and c["ats"] != "linkedin") or bool(TARGET.search(cname + " " + t)),
+                    "ai_instruction_flags": traps, "check": flags, "id": j["id"], "company": cname, "source": c["name"],
+                    "industry": c.get("industry", ""), "title": t, "url": j["url"],
                     "location": j["location"], "posted": j["posted"].isoformat() if j["posted"] else None,
                     "pay_max_seen": pay, "pay_unknown": pay is None, "found": NOW.isoformat()}
             (ROOT / f"queue/jobs/{j['id']}.md").write_text(
                 f"# {t}\n{cname} | {j['location']}\n{j['url']}\nPosted: {item['posted']}\n\n{j['text'][:30000]}\n")
             pending.append(item)
             added.append(item)
+            counts["kept"] = counts.get("kept", 0) + 1
 
-    json.dump(seen, open(ROOT / "data/seen.json", "w"), indent=0)
-    json.dump(pending, open(ROOT / "queue/pending.json", "w"), indent=1)
-    json.dump({"scanned_at": NOW.isoformat(), "window_hours": WINDOW_HOURS, "new_matches": len(added),
-               "companies": status}, open(ROOT / "data/scan_status.json", "w"), indent=1)
     bad = [k for k, v in status.items() if not v["ok"]]
+    (ROOT / "data/scan_status.json").write_text(json.dumps({"scanned_at": NOW.isoformat(), "window_hours": WINDOW_HOURS, "check_only": CHECK_ONLY,
+               "new_matches": len(added), "boards_ok": len(status) - len(bad), "boards_failed": bad,
+               "companies": status}, indent=1))
+    if CHECK_ONLY:
+        print(f"{len(status) - len(bad)} boards answered; {len(bad)} failed: {', '.join(bad)}")
+        return
+    (ROOT / "data/seen.json").write_text(json.dumps(seen, indent=0))
+    (ROOT / "queue/pending.json").write_text(json.dumps(pending, indent=1))
+    (ROOT / "data/scan_report.json").write_text(json.dumps(
+        {"scanned_at": NOW.isoformat(), "window_hours": WINDOW_HOURS, "counts": counts, "dropped": report}, indent=1))
     print(f"{len(added)} new matches; {len(bad)} boards failed: {', '.join(bad)}")
+    for k, v in sorted(counts.items(), key=lambda x: -x[1]):
+        print(f"  {v:5}  {k}")
     for a in added:
-        print(f"+ {a['company']} | {a['title']} | {a['location']} | {a['url']}")
+        print(f"+ {a['company']} | {a['title']} | {a['location']} | {a['url']}" + (f"  [{'; '.join(a['check'])}]" if a["check"] else ""))
 
 
 if __name__ == "__main__":
