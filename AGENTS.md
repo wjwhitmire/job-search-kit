@@ -21,12 +21,14 @@ Most people using this kit have never used an AI tool for anything like this. Ke
 ### Step 1 of 8 · Tools check (you do this, quietly)
 - In a cloud workspace (Codex cloud, Claude Code on the web) or any computer with a terminal: `npm install` (docx) and `pip install pikepdf` (add `--break-system-packages` if pip asks). Check for `soffice`, `pdftotext` and `pdfinfo`; install LibreOffice and poppler-utils if missing.
 - Confirm you can commit and push to this repo.
-- If you're running on the person's own computer and Git or Python isn't installed (common on Windows), don't make them install anything. Read and edit the repo through GitHub, and do resume building in a cloud session (Codex cloud or Claude Code on the web) that pushes the finished files back.
+- On the person's own Windows computer (for example ChatGPT Work in the desktop app), the tools usually aren't there, you usually can't run the Windows installer, and the app's sandbox may block running programs or reaching package sites. Don't stall the whole job on it: do the resume build and QA gate in a cloud session that has the tools (Codex cloud environment or Claude Code on the web), push the files to GitHub, and continue everything else locally. If they want everything on their own computer, they can run the one-line install in GUIDE.md ("Windows: install the tools once") and give the app permission to run local programs.
 - Tell them in one line what's ready, then move on.
 
 ### Step 2 of 8 · Facts interview (the most important step)
 - Read the resume they attached. Then ask, one question at a time, until you can fill the **Ground truth** section of PLAYBOOK.md: each employer, official title (the one HR would confirm), dates, location, what they actually did, real numbers (team size, accounts, users trained, money, volumes, wins), tools, certifications, education exactly as it stands (degree or not, and which degree), work authorization, relocation, earliest start, travel limits.
 - If their resume and their answers disagree (two different titles, say), ask which one is official and use it everywhere.
+- Ask for specific tasks, not yes or no. If they answer "yes" to "which parts did you handle", ask again with two or three concrete examples of an answer, and accept "no".
+- Then cover the duties that job postings in their field usually list (look at a few real postings for their target titles), one question at a time, so later applications rarely need new questions.
 - Ask what they did NOT do that a resume might imply (managing people, owning a budget, writing code, a degree level). Record those under NOT DONE.
 - Write only what they confirm. Never upgrade a fact. Save to PLAYBOOK.md, commit, push.
 
@@ -41,7 +43,7 @@ Most people using this kit have never used an AI tool for anything like this. Ke
 Ask these one at a time, then write the answers into `profile.json` → `search`:
 1. Job titles they want, and titles they'd consider if the work matches. Exact-fit title patterns go in `title_include`. Broad titles (like "paralegal" or "analyst") go in `title_maybe`, with the words that must appear in the job description in `description_include`.
 2. Lowest base pay they'd take → `pay_floor` (0 for no floor).
-3. Work setup: remote only, hybrid, on-site or any → `work_setup`. Their home state → `home_state` (two letters). Open to relocating?
+3. Work setup: remote only, hybrid, on-site or any → `work_setup`. A preference like "mainly in-house" or "ideally a big company" is a sort order, not a filter: record it and show those roles first, but keep the others. Their home state → `home_state` (two letters). Open to relocating?
 4. **Industries.** Show them this list: tech, medical devices and pharma, energy and oil and gas, industrial and manufacturing, finance, legal, government, education, retail, nonprofit. Ask which ones, or "all of them". Most people should say all of them.
 5. Companies they especially want, and companies never to show → `never_companies`.
 6. Deal-breakers (travel, coding tests, office days).
@@ -61,7 +63,7 @@ Then build the search:
 
 ### Step 6 of 8 · How applications get filled in
 Set up the browser so you can fill in applications in their own browser, where they're already signed in. Use the path for their tool:
-- **ChatGPT:** install the ChatGPT desktop app (chatgpt.com/download). In the app, go to Settings → Computer use, choose Chrome, and install the ChatGPT extension. In Chrome, open the extension's details page and turn on **Allow access to file URLs** (without it, uploads fail). Use **Work** or **Codex** in the app and start application requests with `@Chrome`.
+- **ChatGPT:** install the ChatGPT desktop app (chatgpt.com/download). In the app, go to Settings → Computer use, choose Chrome, and install the ChatGPT extension. In Chrome, open the extension's details page and turn on **Allow access to file URLs** (without it, uploads fail). Use one **Work** chat for finding jobs, the facts interview, the four reviewers and filling in applications (add their GitHub as a source; start application requests with `@Chrome`). Work runs in a sandbox that usually can't run Python or reach package sites, so the resume build and QA gate (Stages 4 and 7) run in their **Codex** cloud environment, which has the tools and pushes the finished packet to GitHub. Work then downloads the packet from GitHub and applies. If their Work permissions allow running local programs, Work can do the build itself after the Windows tool install in GUIDE.md.
 - **Claude:** install the Claude in Chrome extension and sign in.
 - **Anything else:** you prepare the files and answers; they paste and upload.
 - Don't route applications through third-party remote browsers that need their own sign-ins. They're slow and make the person sign in again on every site.

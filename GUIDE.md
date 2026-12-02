@@ -174,6 +174,26 @@ The AI can open each application in your own Chrome, where you're already signed
 
 Skip third-party browser plugins for this. They run in a separate browser in the cloud, so they're slow and make you sign in to every site again.
 
+### Part 5: ChatGPT users, run it all from one Work chat (recommended)
+
+After Parts 1 to 4, daily use lives in one **Work** chat in the ChatGPT desktop app:
+1. Start a Work chat. In the right panel under **Sources**, add **GitHub** and pick your `job-search-kit`.
+2. Paste this once:
+```
+Use my GitHub repo job-search-kit as the source of truth for my job search in this chat. Read AGENTS.md, PLAYBOOK.md, profile.json, JOBS.md and data/scan_report.json first. My scanner is one source: also search Indeed, LinkedIn (in my Chrome), Google Jobs and employer career pages for my titles from the last 14 days. Show every role in one table, my preferred employer type first, with pay, remote eligibility for my state, my gaps and live links; never drop a role for me over a requirement. When I pick one, run every OVERREACH stage in PLAYBOOK.md. If you can't run the resume builder or QA checks here, have my Codex cloud environment run them and push the packet to GitHub. Then use @Chrome to fill in the application from the packet and stop before Submit. Tell me which step you're on in every message.
+```
+3. After that, just ask **"Any new jobs?"** in that chat.
+
+Why Codex for one step: Work runs in a locked-down sandbox on your computer that can't run the resume builder's checks. Your Codex cloud environment (Part 2) has the tools, so it builds and checks the files and saves them to GitHub, and Work picks them up from there.
+
+### Windows: install the tools once (optional)
+
+Only needed if you want the resume builder to run on your own computer. Click **Start**, type **PowerShell**, open it, paste this and press Enter. Type **Y** if asked, click **Yes** on the Windows prompts, and restart your AI app afterwards:
+
+```
+winget install -e --id Python.Python.3.12; winget install -e --id OpenJS.NodeJS.LTS; winget install -e --id TheDocumentFoundation.LibreOffice; winget install -e --id oschwartz10612.Poppler; winget install -e --id Git.Git
+```
+
 ## Every day after setup
 
 - **Path A:** find a job you like, paste it into Prompt 3, run Prompt 4 to check it, then apply.
@@ -192,6 +212,10 @@ When you apply, tell the AI "done" so it never shows you that job again.
 | The AI asks you to fill in a template with brackets | Answer its questions one at a time instead, or say: "Ask me each question separately." |
 | A screening question would screen you out | Answer it truthfully. Your AI will tell you the odds; you decide whether to apply. |
 | Some company boards show as failed | Normal now and then (busy job sites). They retry every hour. If one fails every time, ask your AI to remove it. |
+| It only found one or two jobs | Say: "My scanner is one source. Also search Indeed, LinkedIn, Google Jobs and employer career pages for my titles from the last 14 days, and check the leads in my scan report on each employer's site." |
+| It skipped a job because you're missing a requirement | Say: "Never drop a role for me over a requirement. Tell me the gap and let me decide." |
+| It keeps asking the same kind of question | Answer with the specific task you did ("I filed annual reports with the Texas Secretary of State"), not "yes". It saves each answer, so later jobs ask far fewer questions. |
+| Work says it can't run Python or the QA checks | Expected: Work's sandbox is locked down. Ask it to have your Codex cloud environment build and check the files and push them to GitHub, then continue in Work. |
 | The AI says it can't reach job sites | Expected from cloud workspaces. The real scan runs on GitHub every hour. To test, ask it to run the GitHub workflow, or click **Actions → scan → Run workflow** yourself. |
 
 ## Tools it uses

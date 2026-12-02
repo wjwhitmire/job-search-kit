@@ -677,6 +677,14 @@
    "verified": false
   },
   {
+   "name": "Ballard Spahr",
+   "ats": "workday",
+   "host": "ballardspahr.wd5.myworkdayjobs.com",
+   "tenant": "ballardspahr",
+   "site": "Ballard_Spahr_LLP",
+   "industry": "legal"
+  },
+  {
    "name": "LinkedIn",
    "ats": "linkedin",
    "hours": 3,
