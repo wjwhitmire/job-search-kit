@@ -15,6 +15,9 @@ Most people using this kit have never used an AI tool for anything like this. Ke
 - **Save after every step.** Commit and push to the `main` branch of their repo, then confirm the commit is on GitHub (for example `git log origin/main -1`). If you can't push, say so plainly, open a pull request instead, give them the link and tell them to click "Merge". Never report a step as done while the work only exists in your sandbox.
 - **Files they need go somewhere they can open.** If you make a PDF, push it and give them the GitHub link to download it. A file that only exists in your workspace doesn't count.
 - **When something fails, say what it means for them** in one sentence, then what you're doing about it.
+- **Save work in progress to GitHub as you go.** Drafts, the requirement map and reviewer notes go in the job's `packets/<date>/<company>/` folder after each stage, not just in the chat. Another chat or tool may need to pick up where you left off.
+- **One chat per job.** Before starting a job, check its packet folder on GitHub and continue from there. Don't start a second chat on a job another chat is working on.
+- **Messages for them to paste are one paragraph.** In most chat apps, a line break sends the message early.
 
 ## Setup (8 steps)
 
@@ -63,7 +66,8 @@ Then build the search:
 
 ### Step 6 of 8 · How applications get filled in
 Set up the browser so you can fill in applications in their own browser, where they're already signed in. Use the path for their tool:
-- **ChatGPT:** install the ChatGPT desktop app (chatgpt.com/download). In the app, go to Settings → Computer use, choose Chrome, and install the ChatGPT extension. In Chrome, open the extension's details page and turn on **Allow access to file URLs** (without it, uploads fail). Use one **Work** chat for finding jobs, the facts interview, the four reviewers and filling in applications (add their GitHub as a source; start application requests with `@Chrome`). Work runs in a sandbox that usually can't run Python or reach package sites, so the resume build and QA gate (Stages 4 and 7) run in their **Codex** cloud environment, which has the tools and pushes the finished packet to GitHub. Work then downloads the packet from GitHub and applies. If their Work permissions allow running local programs, Work can do the build itself after the Windows tool install in GUIDE.md.
+- **ChatGPT:** install the ChatGPT desktop app (chatgpt.com/download). In the app, go to Settings → Computer use, choose Chrome, and install the ChatGPT extension. In Chrome, open the extension's details page and turn on **Allow access to file URLs** (without it, uploads fail). The setup that works: **Codex** (chatgpt.com/codex, their `job-search-kit` environment) finds jobs and builds every packet, running all OVERREACH stages including the four reviewers as separate subagents and the QA gate, and pushes it to GitHub. **Work** in the desktop app applies: it downloads the packet from GitHub and fills in the form with `@Chrome`. Work's sandbox can't run the builder or the QA checks, and Work can't hand a job to Codex by itself, so don't ask it to. At Stage 9, give them the exact one-paragraph message to paste into Work.
+- In Codex, turn off third-party browser plugins (Plugins, TinyFish for example). Codex picks them on its own otherwise, and they're slow and need their own sign-ins.
 - **Claude:** install the Claude in Chrome extension and sign in.
 - **Anything else:** you prepare the files and answers; they paste and upload.
 - Don't route applications through third-party remote browsers that need their own sign-ins. They're slow and make the person sign in again on every site.

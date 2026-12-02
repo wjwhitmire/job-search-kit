@@ -174,17 +174,28 @@ The AI can open each application in your own Chrome, where you're already signed
 
 Skip third-party browser plugins for this. They run in a separate browser in the cloud, so they're slow and make you sign in to every site again.
 
-### Part 5: ChatGPT users, run it all from one Work chat (recommended)
+### Part 5: ChatGPT users, your daily routine
 
-After Parts 1 to 4, daily use lives in one **Work** chat in the ChatGPT desktop app:
-1. Start a Work chat. In the right panel under **Sources**, add **GitHub** and pick your `job-search-kit`.
-2. Paste this once:
-```
-Use my GitHub repo job-search-kit as the source of truth for my job search in this chat. Read AGENTS.md, PLAYBOOK.md, profile.json, JOBS.md and data/scan_report.json first. My scanner is one source: also search Indeed, LinkedIn (in my Chrome), Google Jobs and employer career pages for my titles from the last 14 days. Show every role in one table, my preferred employer type first, with pay, remote eligibility for my state, my gaps and live links; never drop a role for me over a requirement. When I pick one, run every OVERREACH stage in PLAYBOOK.md. If you can't run the resume builder or QA checks here, have my Codex cloud environment run them and push the packet to GitHub. Then use @Chrome to fill in the application from the packet and stop before Submit. Tell me which step you're on in every message.
-```
-3. After that, just ask **"Any new jobs?"** in that chat.
+ChatGPT splits the work between two places. This is the setup that works end to end:
 
-Why Codex for one step: Work runs in a locked-down sandbox on your computer that can't run the resume builder's checks. Your Codex cloud environment (Part 2) has the tools, so it builds and checks the files and saves them to GitHub, and Work picks them up from there.
+- **Codex** (chatgpt.com/codex, in Chrome) finds your jobs and builds each application packet. It has the tools to run the resume builder, the four separate reviewers and the final checks, and it saves everything to your GitHub copy.
+- **Work** (in the ChatGPT desktop app) fills in the application in your Chrome from that packet and stops before Submit.
+
+Work can't run the resume builder's checks (its sandbox is locked down) and can't hand a job to Codex by itself, so use each one for its own part.
+
+**Once:** in Codex, open **Plugins** and turn off third-party browser plugins such as TinyFish. Codex picks them on its own otherwise, and they're slow.
+
+**Every day, in Codex** (New chat, with your `job-search-kit` environment selected under the message box). Paste this as one message:
+```
+Any new jobs? Follow the PLAYBOOK daily loop: read my scanner's results, also search Indeed, LinkedIn, Google Jobs and employer career pages for my titles from the last 14 days, check flagged leads on each employer's site, and show me every role in one table with pay, remote eligibility for my state, my gaps and live links. Never drop a role for me over a requirement. When I pick one, run every OVERREACH stage, with the four reviewers as separate subagents, save each stage to the job's packet folder on GitHub, show me a pass or fail checklist, and give me the exact message to paste into ChatGPT Work to apply.
+```
+
+**To apply, in Work** (desktop app): paste the message Codex gave you at the end. Work downloads your files, fills in the form, asks you anything it doesn't know one question at a time, and stops before Submit. You check it and click Submit.
+
+**Tips:**
+- Paste messages as one paragraph. Pressing Enter (or a line break) sends the message early.
+- One chat per job. If a chat gets stuck, start a new one and say "continue the <company> packet from my GitHub".
+- Answer questions with the specific thing you did ("I filed annual reports with the Texas Secretary of State"), not "yes". Each answer is saved, so later jobs ask fewer questions.
 
 ### Windows: install the tools once (optional)
 
@@ -215,7 +226,10 @@ When you apply, tell the AI "done" so it never shows you that job again.
 | It only found one or two jobs | Say: "My scanner is one source. Also search Indeed, LinkedIn, Google Jobs and employer career pages for my titles from the last 14 days, and check the leads in my scan report on each employer's site." |
 | It skipped a job because you're missing a requirement | Say: "Never drop a role for me over a requirement. Tell me the gap and let me decide." |
 | It keeps asking the same kind of question | Answer with the specific task you did ("I filed annual reports with the Texas Secretary of State"), not "yes". It saves each answer, so later jobs ask far fewer questions. |
-| Work says it can't run Python or the QA checks | Expected: Work's sandbox is locked down. Ask it to have your Codex cloud environment build and check the files and push them to GitHub, then continue in Work. |
+| Work says it can't run Python or the QA checks | Expected: Work's sandbox is locked down. Build the packet in Codex (Part 5), then give Work the apply message Codex hands you. |
+| Your drafts are missing when you switch chats or tools | Say: "Save everything for this job to its packets folder on GitHub and give me the commit." Then continue from GitHub in the other chat. |
+| Codex opens TinyFish or another browser plugin | Turn it off under Plugins, and say "Don't use TinyFish." |
+| Your message got cut off | You probably had a line break in it. Paste it again as one paragraph. |
 | The AI says it can't reach job sites | Expected from cloud workspaces. The real scan runs on GitHub every hour. To test, ask it to run the GitHub workflow, or click **Actions → scan → Run workflow** yourself. |
 
 ## Tools it uses

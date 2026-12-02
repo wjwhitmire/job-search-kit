@@ -32,6 +32,8 @@ OVERREACH is the method for EVERY role. Nothing is handed to the person until ev
 - If a requirement looks like something the person has probably done but it is not confirmed (e.g. a tool or a type of work), ASK them in one line before writing it. Add confirmed answers to Ground truth below.
 - Never invent. Never present roadmap or planned work as done. Avoid labels that invite an interview trap: use the plain name for what they actually did.
 
+**Save as you go:** after each stage, commit what you have (drafts, requirement map, reviewer notes) to the job's packet folder, so nothing lives only in a chat.
+
 **Asking for facts during any stage:** ask for the specific task, not a yes. "Yes" to "which parts did you handle" gives you nothing to write; ask again with two or three concrete examples of what an answer looks like, and accept "no" as an answer. Save each confirmed fact to Ground truth before using it.
 
 **Stage 4. Build from the master resume with surgical tailoring** (`master/master.json`, or a copy of their own resume file in `master/` if they kept their own format; keep its layout, fonts and section order).
@@ -58,6 +60,7 @@ OVERREACH is the method for EVERY role. Nothing is handed to the person until ev
 - Check for a contact at the employer (LinkedIn connections, inbox). Ask the contact how that employer's referral works. If the referral platform sends a link, apply through that link. Either way, the contact also emailing the resume to the hiring manager helps. Offer a draft note for the contact (never send it).
 
 **Stage 9. Hand-over to the person (one role at a time).**
+- Include a ready-to-paste, one-paragraph message for their browser tool (for example ChatGPT Work with @Chrome): where to download the packet files, the application link, which answers come from packet.md, which questions to ask them one at a time, and "stop before demographics, consent and Submit".
 - Verified apply link (or referral instructions), location and pay, salary ask, required education, coding bar, panel scores, odds, form answers, and the interview prep (panel questions with their best answers). Log everything in packet.md and commit.
 
 **No hand-over before OVERREACH is complete:** never send the person an apply link, resume, cover letter, or form answers for a role until all nine OVERREACH stages are done on the current files, including a fresh four-reviewer panel with its edits applied, and overreach_check.py passes. No partial hand-overs, no 'panel still running' messages with links.
